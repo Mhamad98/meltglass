@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meltglass/meltglass.dart';
@@ -560,6 +562,99 @@ void main() {
       expect(text.text, '');
       semantics.dispose();
     });
+
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS]) {
+      testWidgets(
+        'words are chosen, copied and pasted, ${platform.name}',
+        (tester) async {
+          var held = '';
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+            call,
+          ) async {
+            if (call.method == 'Clipboard.setData') {
+              held = (call.arguments as Map)['text'] as String;
+            }
+            if (call.method == 'Clipboard.getData') return {'text': held};
+            if (call.method == 'Clipboard.hasStrings') return {'value': held.isNotEmpty};
+            return null;
+          });
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+              SystemChannels.platform,
+              null,
+            ),
+          );
+          final text = TextEditingController(text: 'night');
+          addTearDown(text.dispose);
+          await tester.pumpWidget(
+            _app(
+              SizedBox(
+                width: 300,
+                child: MeltSearch(label: 'Search', controller: text),
+              ),
+            ),
+          );
+          await tester.tap(find.byType(EditableText));
+          await tester.pumpAndSettle();
+          final word = tester.getRect(find.byType(EditableText)).centerLeft + const Offset(16, 0);
+          if (platform == TargetPlatform.macOS) {
+            await tester.tapAt(word, buttons: kSecondaryButton, kind: PointerDeviceKind.mouse);
+          } else {
+            final finger = await tester.startGesture(word);
+            await tester.pump(const Duration(milliseconds: 600));
+            // A lens follows the finger, and leaves with it.
+            await finger.moveBy(const Offset(6, 0));
+            await tester.pump(const Duration(milliseconds: 50));
+            expect(tester.takeException(), isNull);
+            await finger.up();
+            await tester.pumpAndSettle();
+            if (text.selection.isCollapsed) {
+              // Where a long press only moves the cursor, two taps take the word.
+              await tester.pump(const Duration(seconds: 1));
+              await tester.tapAt(word);
+              await tester.pump(const Duration(milliseconds: 60));
+              await tester.tapAt(word);
+            }
+          }
+          await tester.pumpAndSettle();
+          expect(text.selection.textInside(text.text), 'night');
+          final overlay = tester
+              .state<EditableTextState>(find.byType(EditableText))
+              .selectionOverlay!;
+          expect(overlay.handlesAreVisible, platform != TargetPlatform.macOS);
+          await tester.tap(find.text('Copy'));
+          await tester.pumpAndSettle();
+          expect(held, 'night');
+          expect(find.text('Copy'), findsNothing);
+
+          text.selection = const TextSelection.collapsed(offset: 5);
+          await tester.pumpAndSettle();
+          tester.state<EditableTextState>(find.byType(EditableText)).showToolbar();
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Paste'));
+          await tester.pumpAndSettle();
+          expect(text.text, 'nightnight');
+          await tester.pumpWidget(const SizedBox());
+          expect(tester.takeException(), isNull);
+        },
+        variant: TargetPlatformVariant.only(platform),
+      );
+    }
+
+    testWidgets('says what it waits for until something is written', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const SizedBox(
+            width: 300,
+            child: MeltSearch(label: 'Search', placeholder: 'Songs', stretches: false),
+          ),
+        ),
+      );
+      expect(find.text('Songs'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'a');
+      await tester.pumpAndSettle();
+      expect(find.text('Songs'), findsNothing);
+    });
   });
 
   group('MeltToast', () {
@@ -579,6 +674,27 @@ void main() {
       expect(find.text('Saved'), findsNothing);
       await expectLater(toast.closed, completes);
       _resting(tester);
+    });
+
+    testWidgets('speaks in the letters of the page below', (tester) async {
+      late BuildContext above;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Vazirmatn'),
+          home: Builder(
+            builder: (context) {
+              above = context;
+              return const Scaffold(body: Text('page'));
+            },
+          ),
+        ),
+      );
+      MeltToast.show(above, 'Saved');
+      await tester.pumpAndSettle();
+      final words = tester.renderObject<RenderParagraph>(find.text('Saved'));
+      expect(words.text.style!.fontFamily, 'Vazirmatn');
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('can say something else', (tester) async {

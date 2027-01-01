@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoTextField;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -11,6 +10,7 @@ import '../engine/motion.dart';
 import '../engine/surface.dart';
 import '../engine/touch.dart';
 import 'common.dart';
+import 'field.dart';
 
 /// A search that waits as a drop and runs out into a field.
 ///
@@ -297,17 +297,11 @@ class _MeltSearchState extends State<MeltSearch> with SingleTickerProviderStateM
                           child: Semantics(
                             container: true,
                             label: widget.label,
-                            child: CupertinoTextField.borderless(
+                            child: MeltField(
                               controller: _text,
                               focusNode: _focus,
                               placeholder: widget.placeholder ?? widget.label,
-                              placeholderStyle: style.copyWith(color: ink.withValues(alpha: 0.62)),
                               style: style,
-                              cursorColor: ink,
-                              padding: EdgeInsets.zero,
-                              maxLines: 1,
-                              textInputAction: TextInputAction.search,
-                              autocorrect: false,
                               onSubmitted: widget.onSubmitted,
                               // Otherwise a tap on the glass around it would take the keyboard away.
                               onTapOutside: (e) {

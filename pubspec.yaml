@@ -2,7 +2,7 @@ name: meltglass
 description: >-
   Liquid glass buttons, switches, sliders, menus, toasts and page turns that melt like a
   real liquid. Real refraction on Impeller, light everywhere else. No dependencies.
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/Mhamad98/meltglass
 issue_tracker: https://github.com/Mhamad98/meltglass/issues
 

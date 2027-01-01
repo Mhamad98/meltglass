@@ -1,3 +1,10 @@
+## 0.2.1
+
+- No longer needs Material or Cupertino, which are leaving Flutter: everything stands on
+  `widgets.dart` alone. Nothing changes for your app.
+- `MeltSearch` has its own line to write in, with its own handles, lens and menu to copy
+  and paste.
+
 ## 0.2.0
 
 Seven new controls, made of the same glass. Nothing that was there has changed.

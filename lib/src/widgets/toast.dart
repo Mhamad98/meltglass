@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -94,14 +93,26 @@ abstract final class MeltToast {
 }
 
 /// The app's own text style, also above a `Scaffold`, where the default one is there
-/// only to show that something is missing.
+/// only to show that something is missing. Then the page below [context] knows it.
 TextStyle _styleAt(BuildContext context) {
   final style = DefaultTextStyle.of(context).style;
-  if (style.fontFamily != 'monospace' || style.decoration != TextDecoration.underline) {
-    return style;
+  if (!_isMissing(style)) return style;
+  TextStyle? found;
+  void look(Element element) {
+    if (found != null) return;
+    if (element.widget case DefaultTextStyle(:final style) when !_isMissing(style)) {
+      found = style;
+    } else {
+      element.visitChildElements(look);
+    }
   }
-  return Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+
+  context.visitChildElements(look);
+  return found ?? const TextStyle();
 }
+
+bool _isMissing(TextStyle style) =>
+    style.fontFamily == 'monospace' && style.decoration == TextDecoration.underline;
 
 /// A toast that has been shown.
 class MeltToastHandle {
