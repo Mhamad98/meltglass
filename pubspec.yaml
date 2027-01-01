@@ -1,8 +1,8 @@
 name: meltglass
 description: >-
-  Liquid glass buttons, slides and page turns that melt, stretch and snap like a real
-  liquid. Real refraction on Impeller, light everywhere else. No dependencies.
-version: 0.1.0
+  Liquid glass buttons, switches, sliders, menus, toasts and page turns that melt like a
+  real liquid. Real refraction on Impeller, light everywhere else. No dependencies.
+version: 0.2.0
 repository: https://github.com/Mhamad98/meltglass
 issue_tracker: https://github.com/Mhamad98/meltglass/issues
 
@@ -13,6 +13,8 @@ screenshots:
     path: doc/screenshots/ticket.webp
   - description: MeltButtonGroup and MeltActionButton under a print
     path: doc/screenshots/print.webp
+  - description: A lamp on MeltSwitch and MeltSlider, with MeltSearch and MeltBadge
+    path: doc/screenshots/home.webp
   - description: A page turned with MeltSweep
     path: doc/screenshots/evening.webp
   - description: Every size and colour, with its code

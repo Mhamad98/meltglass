@@ -1,3 +1,17 @@
+## 0.2.0
+
+Seven new controls, made of the same glass. Nothing that was there has changed.
+
+- `MeltSwitch`: the thumb pours over to the other side.
+- `MeltSlider`: the thumb turns into a lens, and its value rises out of it as a drop.
+- `MeltMenu` and `MeltPopover`: a panel that flows out of the button it belongs to, and
+  back into it. The finger can slide from line to line.
+- `MeltSearch`: a drop that stretches into a field, with a drop that splits off to
+  clear it.
+- `MeltToast`: messages that drip in from the edge, run past each other and can change
+  what they say.
+- `MeltBadge`: a count that rises out of what it sits on.
+
 ## 0.1.0
 
 The first release.

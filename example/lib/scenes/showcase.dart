@@ -7,11 +7,12 @@ import '../look.dart';
 import '../strings.dart';
 import '../wordmark.dart';
 import 'evening.dart';
+import 'home.dart';
 import 'maker.dart';
 import 'publish.dart';
 import 'ticket.dart';
 
-/// Four scenes, one under the other. Each is a full screen.
+/// Five scenes, one under the other. Each is a full screen.
 class ShowcasePage extends StatefulWidget {
   const ShowcasePage({super.key, this.initial = 0});
 
@@ -30,6 +31,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
     Color(0xFF07123D),
     Color(0xFF3A0E2E),
     Color(0xFF04352B),
+    Color(0xFF1E0C3F),
     Color(0xFF26101C),
   ];
 
@@ -73,6 +75,8 @@ class _ShowcasePageState extends State<ShowcasePage> {
     child: Focus(
       autofocus: true,
       child: Scaffold(
+        // The one page with a field makes room for the keyboard itself.
+        resizeToAvoidBottomInset: false,
         backgroundColor: _deeps[_page],
         body: LayoutBuilder(
           builder: (context, box) {
@@ -100,6 +104,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
                           0 => TicketScene(place),
                           1 => EveningScene(place),
                           2 => PublishScene(place),
+                          3 => HomeScene(place),
                           _ => MakerScene(place),
                         },
                       );

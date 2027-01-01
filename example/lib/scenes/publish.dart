@@ -267,7 +267,7 @@ class _Framed extends StatelessWidget {
   int get _index => shown % _pours.length;
 }
 
-/// A small switch: a drop that rolls to the other side.
+/// The switch, and what it switches.
 class _NetworkSwitch extends StatelessWidget {
   const _NetworkSwitch({required this.label, required this.value, required this.onChanged});
 
@@ -287,18 +287,13 @@ class _NetworkSwitch extends StatelessWidget {
           children: [
             Text(label, style: Say.body(_batch.deep, size: 15)),
             const SizedBox(width: 6),
-            Transform.scale(
-              scale: 0.82,
-              child: Switch(
+            MeltTheme(
+              brightness: Brightness.light,
+              child: MeltSwitch(
                 value: value,
                 onChanged: onChanged,
-                thumbColor: const WidgetStatePropertyAll(Colors.white),
-                trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-                trackColor: WidgetStateProperty.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? _batch.colors[3]
-                      : _batch.deep.withValues(alpha: 0.35),
-                ),
+                color: _batch.colors[3],
+                trackColor: _batch.deep.withValues(alpha: 0.35),
               ),
             ),
           ],

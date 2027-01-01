@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>Liquid glass for Flutter that really melts.</b><br>
-  Buttons, slides, text and whole pages that stretch, bend and snap like a liquid.
+  Buttons, switches, sliders, menus, toasts, text and whole pages that stretch, bend
+  and snap like a liquid.
 </p>
 
 <p align="center">
@@ -19,6 +20,8 @@
 | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/slide.webp" alt="A slide to pay" width="400"><br>**Slide to confirm** | <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/button.webp" alt="A deploy button" width="400"><br>**Action button** |
 | <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/group.webp" alt="A group of buttons" width="400"><br>**Button group** | <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/text.webp" alt="Words that melt into each other" width="400"><br>**Melting text** |
+| <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/switch.webp" alt="A switch and a slider" width="400"><br>**Switch and slider** | <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/menu.webp" alt="A menu that flows out of a button" width="400"><br>**Menu and popover** |
+| <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/search.webp" alt="A drop that stretches into a search field" width="400"><br>**Search** | <img src="https://raw.githubusercontent.com/Mhamad98/meltglass/main/doc/media/toast.webp" alt="Messages that melt past each other" width="400"><br>**Toast** |
 
 ## Why meltglass
 
@@ -108,6 +111,110 @@ MeltButtonGroup(
 
 It holds up to eight items, side by side or stacked. For the keyboard it is one stop:
 the arrow keys move inside it.
+
+### MeltSwitch
+
+On or off. The thumb pours over to the other side and gathers there. It can be tapped,
+or taken along with the finger.
+
+```dart
+MeltSwitch(
+  label: 'Lamp', // For screen readers.
+  value: on,
+  onChanged: (value) => setState(() => on = value),
+)
+```
+
+### MeltSlider
+
+A value between two others. The held thumb is a lens over the track, and the value
+rises out of it as a drop.
+
+```dart
+MeltSlider(
+  label: 'Light',
+  value: light,
+  onChanged: (value) => setState(() => light = value),
+)
+```
+
+`divisions` gives it steps, `min` and `max` its ends, and `format` writes out the value.
+
+### MeltMenu
+
+What can be done with something. The menu flows out of its button and back into it.
+The finger can slide from line to line, and a keyboard can walk through it or type the
+first letters of a line.
+
+```dart
+MeltMenu(
+  items: [
+    MeltMenuItem(label: 'Rename', icon: const Icon(Icons.edit), onPressed: rename),
+    MeltMenuItem(label: 'Share', icon: const Icon(Icons.ios_share), onPressed: share),
+    MeltMenuItem(label: 'Delete', destructive: true, startsGroup: true, onPressed: delete),
+  ],
+  builder: (context, menu) => MeltButtonGroup(
+    items: [
+      MeltGroupItem(label: 'Actions', icon: const Icon(Icons.more_horiz), onPressed: menu.toggle),
+    ],
+  ),
+)
+```
+
+With `checked` a line is a choice instead of an action.
+
+### MeltPopover
+
+The same glass with anything on it. A tap outside, Escape or going back closes it.
+
+```dart
+MeltPopover(
+  popover: (context, popover) => const Padding(
+    padding: EdgeInsets.all(20),
+    child: Text('Your seats are held for ten minutes.'),
+  ),
+  builder: (context, popover) => TextButton(
+    onPressed: popover.toggle,
+    child: const Text('Seats'),
+  ),
+)
+```
+
+### MeltSearch
+
+A drop that stretches into a field. Once something is written, a smaller drop splits
+off to clear it. Empty and left alone, it gathers again.
+
+```dart
+MeltSearch(
+  label: 'Search',
+  placeholder: 'Find a song',
+  onChanged: search,
+)
+```
+
+### MeltToast
+
+A short message that drips in from the edge of the screen. It needs nothing around the
+app. The next one runs past it, and a flick sends it back.
+
+```dart
+final toast = MeltToast.show(context, 'Uploading', duration: null);
+await upload();
+toast.update('Uploaded', action: MeltToastAction('Open', open));
+```
+
+### MeltBadge
+
+A count, or a dot, on the corner of something else. It rises out of it like a bubble,
+and sinks back in at zero.
+
+```dart
+MeltBadge(
+  count: unread,
+  child: const Icon(Icons.mail),
+)
+```
 
 ### MeltText
 
@@ -223,7 +330,7 @@ app, in English and Kurdish, with a page to try every size and colour.
 The idea of one motion per control comes from
 [Liquid Glass UI](https://liquidglass.onemorethink.dev) for React by Bilal
 Abdullah Gürşen (MIT). The engine, the shaders and the widgets here are written
-for Flutter; the behaviour of both controls and a few of their spring values
+for Flutter; the behaviour of the first two controls and a few of their spring values
 started from that project. Its notice is in [LICENSE](LICENSE).
 
 The page turn follows ideas from two more MIT projects: the lean and the strike from

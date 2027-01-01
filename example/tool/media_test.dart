@@ -85,6 +85,43 @@ class _PhotoState extends State<_Photo> {
   );
 }
 
+/// A switch over a slider, for the light of a room.
+class _Light extends StatefulWidget {
+  const _Light();
+  @override
+  State<_Light> createState() => _LightState();
+}
+
+class _LightState extends State<_Light> {
+  bool on = false;
+  double light = 0.3;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 290,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MeltSwitch(
+          value: on,
+          size: MeltSize.lg,
+          color: const Color(0xFFFF7A3D),
+          haptics: false,
+          onChanged: (v) => setState(() => on = v),
+        ),
+        const SizedBox(height: 30),
+        MeltSlider(
+          value: light,
+          size: MeltSize.lg,
+          color: const Color(0xFFFFD166),
+          haptics: false,
+          onChanged: (v) => setState(() => light = v),
+        ),
+      ],
+    ),
+  );
+}
+
 void main() {
   setUpAll(loadFonts);
 
@@ -154,7 +191,9 @@ void main() {
 
   film('sweep', (tester) async {
     const size = Size(393, 852);
-    tester.view.padding = const FakeViewPadding(top: 118, bottom: 68);
+    tester.view
+      ..padding = const FakeViewPadding(top: 118, bottom: 68)
+      ..viewPadding = const FakeViewPadding(top: 118, bottom: 68);
     final film = Film(tester, size, 2);
     await film.open(const ShowcaseApp(fontFallback: ['Arabic']), 'build/media/sweep.mp4', _mp4);
     await film.skip(1600);
@@ -266,6 +305,183 @@ void main() {
     await film.run(700);
     await film.tap(on('Liked'), held: 140);
     await film.run(800);
+    await film.close();
+  });
+
+  film('switch', (tester) async {
+    final film = Film(tester, _card, 2);
+    await film.open(
+      _app(
+        _on(
+          Pour(
+            Batch.dusk,
+            seed: 31,
+            canes: 7,
+            twist: 1.2,
+            angle: 0.91,
+            sheets: [Sheet(0.3, -0.16, Batch.dusk.deep)],
+          ),
+          const _Light(),
+        ),
+      ),
+      'build/media/switch.mp4',
+      _mp4,
+    );
+    await film.skip(600);
+    await film.run(300);
+    await film.tap(tester.getCenter(find.byType(MeltSwitch)), held: 90);
+    await film.run(1000);
+    final box = tester.getRect(find.byType(MeltSlider));
+    Offset at(double share) => Offset(box.left + 24 + (box.width - 48) * share, box.center.dy);
+    await film.down(at(0.3));
+    await film.run(260);
+    await film.move(at(0.88), 800);
+    await film.run(200);
+    await film.move(at(0.3), 800);
+    await film.up();
+    await film.run(700);
+    await film.tap(tester.getCenter(find.byType(MeltSwitch)), held: 90);
+    await film.run(900);
+    await film.close();
+  });
+
+  film('menu', (tester) async {
+    final film = Film(tester, _card * 1.25, 1.6);
+    await film.open(
+      _app(
+        Scaffold(
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Baked(
+                id: 'menu',
+                paint: const Pour(Batch.lagoon, seed: 31, canes: 7, twist: 1.2, angle: 0.9).paint,
+              ),
+              Align(
+                alignment: const Alignment(0, -0.86),
+                child: MeltMenu(
+                  haptics: false,
+                  items: [
+                    MeltMenuItem(label: 'Rename', icon: const Icon(Icons.edit), onPressed: () {}),
+                    MeltMenuItem(
+                      label: 'Share',
+                      icon: const Icon(Icons.ios_share),
+                      onPressed: () {},
+                    ),
+                    MeltMenuItem(
+                      label: 'Delete',
+                      icon: const Icon(Icons.delete),
+                      destructive: true,
+                      onPressed: () {},
+                    ),
+                  ],
+                  builder: (context, menu) => MeltButtonGroup(
+                    items: [
+                      MeltGroupItem(
+                        label: 'Actions',
+                        icon: const Icon(Icons.more_horiz),
+                        onPressed: menu.toggle,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      'build/media/menu.mp4',
+      _mp4,
+    );
+    await film.skip(600);
+    await film.run(300);
+    await film.tap(tester.getCenter(find.byType(MeltMenu)), held: 110);
+    await film.run(1000);
+    Offset on(String label) => tester.getCenter(find.text(label)) + const Offset(40, 0);
+    await film.down(on('Rename'));
+    await film.run(250);
+    await film.move(on('Delete'), 650);
+    await film.run(120);
+    await film.move(on('Share'), 350);
+    await film.run(150);
+    await film.up();
+    await film.run(1100);
+    await film.close();
+  });
+
+  film('search', (tester) async {
+    final film = Film(tester, _card, 2);
+    await film.open(
+      _app(
+        _on(
+          const Pour(Batch.furnace, seed: 12, canes: 7, twist: 1.3, angle: 0.47),
+          const SizedBox(
+            width: 320,
+            child: MeltSearch(
+              label: 'Search',
+              placeholder: 'Find a song',
+              size: MeltSize.lg,
+              haptics: false,
+            ),
+          ),
+        ),
+      ),
+      'build/media/search.mp4',
+      _mp4,
+    );
+    await film.skip(600);
+    await film.run(300);
+    await film.tap(
+      tester.getRect(find.byType(MeltSearch)).centerLeft + const Offset(28, 0),
+      held: 100,
+    );
+    await film.run(800);
+    for (var i = 1; i <= 7; i++) {
+      await tester.enterText(find.byType(EditableText), 'Liquids'.substring(0, i));
+      await film.run(90);
+    }
+    await film.run(700);
+    final box = tester.getRect(find.byType(MeltSearch));
+    await film.tap(box.centerRight - const Offset(28, 0), held: 110);
+    await film.run(700);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await film.run(1000);
+    await film.close();
+  });
+
+  film('toast', (tester) async {
+    final film = Film(tester, _card, 2);
+    await film.open(
+      _app(
+        _on(const Pour(Batch.sea, seed: 50, canes: 7, twist: 1.15, angle: 0.91), const SizedBox()),
+      ),
+      'build/media/toast.mp4',
+      _mp4,
+    );
+    await film.skip(600);
+    final context = tester.element(find.byType(Scaffold));
+    await film.run(200);
+    final first = MeltToast.show(
+      context,
+      'Uploading',
+      icon: const Icon(Icons.cloud_upload),
+      duration: null,
+    );
+    await film.run(900);
+    final second = MeltToast.show(
+      context,
+      'Link copied',
+      color: const Color(0xFF0B6B4F),
+      action: MeltToastAction('Undo', () {}),
+      duration: null,
+    );
+    await film.run(1100);
+    first.update('Uploaded to your album', icon: const Icon(Icons.cloud_done), duration: null);
+    await film.run(1300);
+    second.close();
+    await film.run(800);
+    first.close();
+    await film.run(900);
     await film.close();
   });
 

@@ -43,6 +43,7 @@ class Words extends InheritedWidget {
     _t('Ticket', 'بلیت'),
     _t('Evening', 'ئێوارە'),
     _t('Publish', 'وێنە'),
+    _t('Home', 'ماڵەوە'),
     _t('Make it yours', 'بە دڵی خۆت'),
   ];
 
@@ -107,6 +108,29 @@ class Words extends InheritedWidget {
   String get sharing => _t('Sharing', 'دەنێردرێت');
   String get shared => _t('Shared', 'نێردرا');
   String get shareFailed => _t('No network. Try again', 'نەنێردرا، دووبارەی بکەرەوە');
+
+  // Home
+  List<String> get rooms => [
+    _t('Bedroom', 'ژوورەکەم'),
+    _t('Kitchen', 'چێشتخانە'),
+    _t('Living room', 'ژووری میوان'),
+  ];
+  String get allRooms => _t('Rooms', 'ژوورەکان');
+  String get lamp => _t('Lamp', 'گڵۆپ');
+  String lampIs(bool on) =>
+      on ? _t('The lamp is on', 'گڵۆپەکە داگیرساوە') : _t('The lamp is off', 'گڵۆپەکە کوژاوەتەوە');
+  String get light => _t('Light', 'ڕووناکی');
+  String percent(double share) =>
+      kurdish ? '${digits('${(share * 100).round()}')}٪' : '${(share * 100).round()}%';
+  String get search => _t('Search', 'گەڕان');
+  String get findRoom => _t('Find a room', 'بۆ ژوورێک بگەڕێ');
+  String get clear => _t('Clear', 'سڕینەوە');
+  String get news => _t('Messages', 'ئاگادارییەکان');
+  String get doorOpen => _t('The front door is open.', 'دەرگاکە کراوەیە.');
+  String get shutDoor => _t('Close it', 'دایبخە');
+  String get doorShut => _t('The door is closed', 'دەرگاکە داخرا');
+  String get openDoor => _t('Open it', 'بیکەرەوە');
+  String get noNews => _t('Nothing new.', 'هیچ شتێکی نوێ نییە.');
 
   // Make it yours
   String get maker => _t('Make it yours', 'بە دڵی خۆت');

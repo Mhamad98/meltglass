@@ -40,7 +40,8 @@ class Frame {
 
   factory Frame.of(BuildContext context, BoxConstraints box) => Frame(
     box.biggest,
-    MediaQuery.paddingOf(context),
+    // Not the padding: that goes away when the keyboard comes, and the page would jump.
+    MediaQuery.viewPaddingOf(context),
     MediaQuery.textScalerOf(context).scale(16) / 16,
   );
 

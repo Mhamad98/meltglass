@@ -109,7 +109,7 @@ void main() {
     testWidgets('fits a $name', (tester) async {
       for (final ku in [false, if (arabic) true]) {
         await _open(tester, size: size, ku: ku, text: text);
-        for (var scene = 0; scene < 4; scene++) {
+        for (var scene = 0; scene < 5; scene++) {
           await tester.pumpWidget(const SizedBox());
           await _open(tester, size: size, ku: ku, text: text, scene: scene);
           // An overflow is thrown as an exception.
@@ -145,12 +145,12 @@ void main() {
 
   testWidgets('fails to share without a network, then shares', (tester) async {
     await _open(tester, scene: 2);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(MeltSwitch));
     await _run(tester, 300);
     await tester.tap(find.text('Share'));
     await _run(tester, 2000);
     expect(find.text('No network. Try again'), findsOneWidget);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(MeltSwitch));
     await _run(tester, 300);
     await tester.tap(find.text('No network. Try again'));
     await _run(tester, 2000);
@@ -199,7 +199,7 @@ void main() {
         expect(tester.getRect(group).left, greaterThanOrEqualTo(0));
         expect(tester.getRect(group).right, lessThanOrEqualTo(size.width));
         await tester.pumpWidget(const SizedBox());
-        await _open(tester, size: size, ku: ku, scene: 3, text: 1.3);
+        await _open(tester, size: size, ku: ku, scene: 4, text: 1.3);
         await tester.tap(find.text(ku ? 'کۆمەڵە' : 'Group'));
         await _run(tester, 500);
         expect(tester.takeException(), isNull);
@@ -217,7 +217,7 @@ void main() {
       }
       return null;
     });
-    await _open(tester, scene: 3);
+    await _open(tester, scene: 4);
     expect(find.byType(MeltSlideToConfirm), findsOneWidget);
     await tester.tap(find.text('Button'));
     await tester.tap(find.text('72'));
@@ -239,6 +239,64 @@ MeltActionButton(
     expect(find.text('Copied'), findsOneWidget);
   });
 
+  testWidgets('the home is lit, searched and looked after', (tester) async {
+    await _open(tester, scene: 3);
+    expect(find.text('The lamp is on'), findsOneWidget);
+    await tester.tap(find.byType(MeltSwitch));
+    await _run(tester, 1500);
+    expect(find.text('The lamp is off'), findsOneWidget);
+    // Turning up the light turns on the lamp.
+    await tester.timedDrag(
+      find.byType(MeltSlider),
+      const Offset(80, 0),
+      const Duration(milliseconds: 300),
+    );
+    await _run(tester, 1500);
+    expect(find.text('The lamp is on'), findsOneWidget);
+
+    await tester.tap(find.text('Bedroom'));
+    await _run(tester, 1500);
+    await tester.tap(find.text('Living room'));
+    await _run(tester, 1500);
+    expect(find.text('Living room'), findsOneWidget);
+
+    await tester.tap(find.byType(MeltSearch));
+    await _run(tester, 1000);
+    await tester.enterText(find.byType(EditableText), 'kit');
+    await _run(tester, 1500);
+    expect(find.text('Kitchen'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(RegExp('Messages')));
+    await _run(tester, 1500);
+    await tester.tap(find.text('Close it'));
+    await _run(tester, 1500);
+    expect(find.text('The door is closed'), findsOneWidget);
+    expect(find.text('The front door is open.'), findsNothing);
+    await _run(tester, 6000);
+    expect(find.text('The door is closed'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the keyboard never covers the search', (tester) async {
+    for (final (size, keys) in const [
+      (Size(360, 640), 300.0),
+      (Size(393, 852), 336.0),
+      (Size(852, 393), 210.0),
+      (Size(1180, 820), 420.0),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await _open(tester, size: size, scene: 3, text: 1.3);
+      await tester.tap(find.byType(MeltSearch));
+      tester.view.viewInsets = FakeViewPadding(bottom: keys);
+      await _run(tester, 1000);
+      final field = tester.getRect(find.byType(EditableText));
+      expect(field.bottom, lessThan(size.height - keys), reason: '$size');
+      expect(field.top, greaterThan(60), reason: '$size');
+      expect(tester.takeException(), isNull);
+      tester.view.viewInsets = FakeViewPadding.zero;
+    }
+  });
+
   testWidgets('a drop can be taken and thrown, and comes to rest', (tester) async {
     await _open(tester);
     final toy = tester.getRect(find.byType(GlassToy));
@@ -251,7 +309,7 @@ MeltActionButton(
   });
 
   testWidgets('nothing runs at rest', (tester) async {
-    for (final scene in [null, 0, 1, 2, 3]) {
+    for (final scene in [null, 0, 1, 2, 3, 4]) {
       await tester.pumpWidget(const SizedBox());
       await _open(tester, scene: scene);
       expect(tester.binding.hasScheduledFrame, isFalse, reason: 'scene $scene');

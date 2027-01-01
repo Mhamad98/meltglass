@@ -48,6 +48,7 @@ Future<void> _open(WidgetTester tester, String size, {bool ku = false, Widget? h
       right: safe.right * ratio,
       bottom: safe.bottom * ratio,
     );
+  tester.view.viewPadding = tester.view.padding;
   tester.platformDispatcher.textScaleFactorTestValue = text;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -127,7 +128,7 @@ void main() {
         await _open(tester, size, ku: ku);
         await _shoot(tester, 'hero-$tail');
       });
-      for (final (i, name) in ['ticket', 'evening', 'publish', 'maker'].indexed) {
+      for (final (i, name) in ['ticket', 'evening', 'publish', 'home', 'maker'].indexed) {
         shot('$name $tail', (tester) async {
           await _open(
             tester,
@@ -189,7 +190,7 @@ void main() {
   });
   shot('moments share', (tester) async {
     await _open(tester, 'phone', home: const ShowcasePage(initial: 2));
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(MeltSwitch));
     await _run(tester, 300);
     await tester.tap(find.byType(MeltActionButton));
     await _run(tester, 500);
@@ -239,8 +240,44 @@ void main() {
       }
     });
   }
+  for (final ku in [false, true]) {
+    final tail = ku ? '-ku' : '';
+    shot('moments home $ku', (tester) async {
+      await _open(tester, 'phone', ku: ku, home: const ShowcasePage(initial: 3));
+      await tester.tap(find.byType(MeltSwitch));
+      await _run(tester, 1200);
+      await _shoot(tester, 'moment-home$tail-0');
+      await tester.tap(find.byType(MeltSwitch));
+      await _run(tester, 1200);
+      await tester.tap(find.byType(MeltMenu));
+      await _run(tester, 1200);
+      await _shoot(tester, 'moment-home$tail-1');
+      await tester.tapAt(const Offset(200, 120));
+      await _run(tester, 1200);
+      await tester.tap(find.byType(MeltBadge));
+      await _run(tester, 1200);
+      await _shoot(tester, 'moment-home$tail-2');
+      await tester.tap(find.text(ku ? 'دایبخە' : 'Close it'));
+      await _run(tester, 900);
+      await _shoot(tester, 'moment-home$tail-3');
+      final slider = tester.getRect(find.byType(MeltSlider));
+      final hand = await tester.startGesture(slider.center);
+      for (var i = 0; i < 20; i++) {
+        await hand.moveBy(const Offset(4, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await _shoot(tester, 'moment-home$tail-4');
+      await hand.up();
+      await _run(tester, 800);
+      await tester.tap(find.byType(MeltSearch));
+      await _run(tester, 1000);
+      await tester.enterText(find.byType(EditableText), ku ? 'چێش' : 'kit');
+      await _run(tester, 1200);
+      await _shoot(tester, 'moment-home$tail-5');
+    });
+  }
   shot('moments group', (tester) async {
-    await _open(tester, 'phone', home: const ShowcasePage(initial: 3));
+    await _open(tester, 'phone', home: const ShowcasePage(initial: 4));
     await tester.tap(find.text('Group'));
     await _run(tester, 800);
     await _shoot(tester, 'moment-group-0');
@@ -252,7 +289,7 @@ void main() {
     await hand.up();
   });
   shot('moments maker', (tester) async {
-    await _open(tester, 'phone', home: const ShowcasePage(initial: 3));
+    await _open(tester, 'phone', home: const ShowcasePage(initial: 4));
     for (final (i, name) in ['Vermilion', 'Cobalt', 'Bottle green', 'Marigold'].indexed) {
       await tester.tap(find.bySemanticsLabel(name));
       await tester.tap(find.text(i.isEven ? 'Button' : 'Slide'));

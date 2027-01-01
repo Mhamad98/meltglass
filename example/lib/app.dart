@@ -4,7 +4,7 @@ import 'package:meltglass/meltglass.dart';
 import 'hero.dart';
 import 'strings.dart';
 
-/// The showcase: a hero, and four scenes behind it.
+/// The showcase: a hero, and five scenes behind it.
 class ShowcaseApp extends StatefulWidget {
   const ShowcaseApp({super.key, this.kurdish = false, this.home, this.fontFallback});
 

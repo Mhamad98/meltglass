@@ -30,6 +30,12 @@ class Batch {
     deep: Color(0xFF04352B),
     pale: Color(0xFFD9FBEA),
   );
+
+  static const dusk = Batch(
+    [Color(0xFF6A2BE8), Color(0xFFFF7A3D), Color(0xFFFFD166), Color(0xFFFFE9F3), Color(0xFF1E0C3F)],
+    deep: Color(0xFF1E0C3F),
+    pale: Color(0xFFF1E8FF),
+  );
 }
 
 /// A calm sheet of one colour over the canes: a place for words.
