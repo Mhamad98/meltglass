@@ -1,0 +1,46 @@
+name: meltglass
+description: >-
+  Liquid glass buttons, slides and page turns that melt, stretch and snap like a real
+  liquid. Real refraction on Impeller, light everywhere else. No dependencies.
+version: 0.1.0
+repository: https://github.com/Mhamad98/meltglass
+issue_tracker: https://github.com/Mhamad98/meltglass/issues
+
+screenshots:
+  - description: Drops of clear glass over the word melt
+    path: doc/screenshots/melt.webp
+  - description: A ticket bought with MeltSlideToConfirm
+    path: doc/screenshots/ticket.webp
+  - description: MeltButtonGroup and MeltActionButton under a print
+    path: doc/screenshots/print.webp
+  - description: A page turned with MeltSweep
+    path: doc/screenshots/evening.webp
+  - description: Every size and colour, with its code
+    path: doc/screenshots/maker.webp
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+topics:
+  - ui
+  - widget
+  - animation
+  - glass
+  - shader
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  shaders:
+    - shaders/glass_backdrop.frag
+    - shaders/glass_lite.frag
+    - shaders/glass_picture.frag
+    - shaders/stage.frag
