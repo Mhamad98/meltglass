@@ -31,12 +31,15 @@ Future<void> loadFonts() async {
 /// Films widgets frame by frame: every frame is as far from the last one as it is on
 /// a screen, however long it takes to draw.
 class Film {
-  Film(this.tester, this.size, this.ratio, {this.fps = 60});
+  Film(this.tester, this.size, this.ratio, {this.fps = 60, this.from = 0, this.to = 1 << 30});
 
   final WidgetTester tester;
   final Size size;
   final double ratio;
   final int fps;
+
+  /// Only the frames between these are drawn; the others only happen.
+  final int from, to;
 
   final _key = GlobalKey();
   final _hand = ValueNotifier<(Offset, double)>((Offset.zero, 0));
@@ -90,6 +93,7 @@ class Film {
   }
 
   Future<void> _shoot() async {
+    if (frames <= from || frames > to) return;
     final box = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = box.toImageSync(pixelRatio: ratio);
     await tester.runAsync(() async {
